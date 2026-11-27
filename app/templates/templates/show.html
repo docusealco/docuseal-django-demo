@@ -1,0 +1,33 @@
+{% provide 'title' template.name %}
+{% provide 'full_width' %}
+{% provide 'builder' %}
+{% provide 'fixed_height' %}
+{% content_for 'head' %}
+  <script src="{{ docuseal.BUILDER_SCRIPT_URL }}"></script>
+{% endcontent_for %}
+<div class="mb-0.5 border-b border-neutral-200">
+  <div class="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 py-2 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0">
+      <a class="inline-flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-950" href="/templates">
+        {% svg_icon 'arrow_left' 'size-4 shrink-0' %}
+        Templates
+      </a>
+      <p class="truncate text-base">
+        <span class="font-medium">{{ template.name }}</span>
+        <span class="text-neutral-500">&middot; {{ template.roles|to_sentence }} &middot; Created {{ template.created_at|date:'F d, Y' }}</span>
+      </p>
+    </div>
+    <div class="grid shrink-0 grid-cols-3 gap-2 sm:flex">
+      <a class="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="/templates/{{ template.id }}/preview">Preview</a>
+      <a class="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="/templates/{{ template.id }}/edit">
+        {% svg_icon 'pencil' 'size-4 shrink-0' %}
+        Edit
+      </a>
+      <a class="inline-flex gap-2 h-11 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="/documents/new?template_id={{ template.id }}">
+        {% svg_icon 'plus' 'size-4 shrink-0' %}
+        Use
+      </a>
+    </div>
+  </div>
+</div>
+{% include 'shared/builder.html' with token=builder_token preview=True %}

@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i app/assets/tailwind/application.css -o app/static/tailwind.css",
+    "build": "npm run css -- --minify",
+    "dev": "concurrently -k -n server,css \"python manage.py runserver\" \"npm run css -- --watch=always\""
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.0.0",
+    "concurrently": "^10.0.3",
+    "tailwindcss": "^4.0.0"
+  }
+}

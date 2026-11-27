@@ -1,0 +1,9 @@
+/.git/
+/.gitignore
+/.env*
+/.venv/
+/node_modules/
+/app/static/tailwind.css
+**/__pycache__/
+/.dockerignore
+/Dockerfile*

@@ -1,0 +1,37 @@
+{% provide 'title' name %}
+{% provide 'public' %}
+{% provide 'brand_path' brand_path %}
+{% if completed %}
+  {% if event %}{% include 'shared/join_steps.html' with current='Done' %}{% endif %}
+  <div class="mx-auto max-w-xl text-center">
+    <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-black text-white">{% svg_icon 'check' 'size-6' %}</span>
+    {% if event %}
+      <h1 class="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">You're registered, {{ submitter.name }}</h1>
+      <p class="mt-2 text-base text-neutral-500">
+        Your signed documents for <span class="text-neutral-950">{{ event.name }}</span> are with {{ event.account.name }}. Keep a copy for yourself.
+        See you on {{ event.starts_on|date:'F d, Y' }}.
+      </p>
+    {% else %}
+      <h1 class="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">Thank you, {{ submitter.name }}</h1>
+      <p class="mt-2 text-base text-neutral-500">
+        You signed <span class="text-neutral-950">{{ name }}</span> for {{ submission.account.name }}. Keep a copy for yourself.
+      </p>
+    {% endif %}
+    {% path '/sign/' submitter.slug '/download' as download_path %}
+    {% include 'shared/download_button.html' with src=download_path label='Download signed copy' class='mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %}
+  </div>
+{% else %}
+  {% if event %}{% include 'shared/join_steps.html' with current='Sign' %}{% endif %}
+  {% provide 'full_width' %}
+  {% provide 'fixed_height' %}
+  {% content_for 'head' %}
+    <script src="{{ docuseal.FORM_SCRIPT_URL }}"></script>
+  {% endcontent_for %}
+  <p class="border-b border-neutral-200 px-4 py-2 text-center text-sm text-neutral-500">
+    <span class="font-medium text-neutral-950">{{ name }}</span> &middot; Signing as {{ submitter.name }}
+  </p>
+  <div class="relative flex min-h-0 flex-1 flex-col">
+    {% include 'shared/embed_loading.html' %}
+    {% include 'shared/form.html' with src=docuseal.FORM_URL|add:'/'|add:submitter.slug class='block min-h-0 flex-1 overflow-y-auto' email=submitter.email completed_redirect_url=base_url|add:'/sign/'|add:submitter.slug|add:'?completed=true' %}
+  </div>
+{% endif %}

@@ -1,0 +1,6 @@
+{% include 'shared/event_steps.html' with current='Details' %}
+<div class="mx-auto max-w-xl">
+  <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">New event</h1>
+  <p class="mt-1 mb-8 text-base text-neutral-500">Describe the event. Waivers and agreements come next.</p>
+  {% include 'events/form.html' with submit='Continue' %}
+</div>

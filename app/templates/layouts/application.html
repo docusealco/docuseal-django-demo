@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>{{ layout.title|default:'Event Registrations' }}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf-param" content="csrfmiddlewaretoken">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'tailwind.css' %}">
+    <script type="module" src="{% static 'application.js' %}"></script>
+    {{ layout.head }}
+  </head>
+  <body class="flex flex-col bg-white text-neutral-950 antialiased {% if layout.fixed_height %}h-dvh overflow-hidden{% else %}min-h-dvh{% endif %}">
+    <header class="sticky top-0 z-30 shrink-0 border-b border-neutral-200 bg-white">
+      <div class="mx-auto flex h-14 w-full items-center justify-between gap-2 md:grid md:gap-4 md:h-16 md:grid-cols-[1fr_auto_1fr] {% if layout.builder %}max-w-[1600px] px-4{% elif layout.full_width %}max-w-[1648px] px-4 sm:px-6 lg:px-8{% else %}max-w-6xl px-4 sm:px-6 lg:px-8{% endif %}">
+        <a class="inline-flex h-11 items-center gap-2.5 text-base font-semibold tracking-tight whitespace-nowrap" href="{% if layout.brand_path %}{{ layout.brand_path }}{% elif current_account %}/{% else %}/session/new{% endif %}">
+          <img src="/icon.svg" alt="Event Registrations" class="size-7">
+          <span class="{% if layout.steps or current_account and not layout.public %}hidden md:inline{% endif %}">Event Registrations</span>
+        </a>
+        <div>{% if current_account and not layout.public and not layout.steps %}{% include 'shared/nav.html' %}{% else %}{{ layout.steps }}{% endif %}</div>
+        <div class="flex items-center justify-end gap-5 text-sm">
+          {% if current_account and not layout.public %}
+            <details class="group relative">
+              <summary class="flex h-11 cursor-pointer list-none items-center gap-1.5 text-base font-medium whitespace-nowrap group-open:before:fixed group-open:before:inset-0 group-open:before:z-10 group-open:before:cursor-default [&::-webkit-details-marker]:hidden">
+                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-black text-xs font-medium text-white">{{ current_account.name|first|upper }}</span>
+                <span class="hidden max-w-64 truncate md:inline">{{ current_account.name }}</span>
+                {% svg_icon 'chevron_down' 'size-4 shrink-0 text-neutral-500 group-open:rotate-180' %}
+              </summary>
+              <div class="absolute right-0 z-20 mt-1 w-64 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-lg">
+                {% if other_accounts %}
+                  <p class="px-2.5 pt-1.5 pb-1 text-xs font-medium text-neutral-500">Switch to a demo account</p>
+                {% endif %}
+                {% for account in other_accounts %}
+                  <form class="button_to" method="post" action="/session"><button class="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left hover:bg-neutral-100 disabled:cursor-wait disabled:opacity-60" type="submit">
+                    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-black text-xs font-medium text-white">{{ account.name|first }}</span>
+                    <span class="truncate font-medium">{{ account.name }}</span>
+                  </button><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="email" value="{{ account.email }}"><input type="hidden" name="password" value="{{ demo_password }}"></form>
+                {% endfor %}
+                <div class="{% if other_accounts %}mt-1.5 border-t border-neutral-200 pt-1.5{% endif %}">
+                  <form class="button_to" method="post" action="/session"><input type="hidden" name="_method" value="delete"><button class="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left font-medium hover:bg-neutral-100 disabled:cursor-wait disabled:opacity-60" type="submit">
+                    {% svg_icon 'logout' 'size-4 shrink-0' %}
+                    Sign out
+                  </button><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"></form>
+                </div>
+              </div>
+            </details>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+    {% if not docuseal.IS_CONFIGURED and not layout.public %}
+      <p class="border-b border-neutral-200 bg-neutral-50 px-4 py-3 text-center text-sm sm:px-6">
+        DocuSeal is not connected, so documents and signing are unavailable. Set <span class="font-mono">DOCUSEAL_API_KEY</span> and <span class="font-mono">DOCUSEAL_USER_EMAIL</span> in <span class="font-mono">.env</span> and restart the server.
+      </p>
+    {% endif %}
+    {% if alert %}
+      <p class="border-b border-red-200 bg-red-50 px-4 py-3 text-center text-sm font-medium text-red-700 sm:px-6">{{ alert }}</p>
+    {% elif notice %}
+      <p class="border-b border-neutral-200 bg-neutral-50 px-4 py-3 text-center text-sm font-medium sm:px-6">{{ notice }}</p>
+    {% endif %}
+    <main class="{% if layout.full_width %}flex min-h-0 flex-1 flex-col{% else %}mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8{% endif %}">
+      {{ content }}
+    </main>
+  </body>
+</html>

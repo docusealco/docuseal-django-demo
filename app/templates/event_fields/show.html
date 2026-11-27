@@ -1,0 +1,30 @@
+{% if setup is not None %}{% include 'shared/event_steps.html' with current='Fields' %}{% endif %}
+{% provide 'full_width' %}
+{% provide 'builder' %}
+{% provide 'fixed_height' %}
+{% content_for 'head' %}
+  <script src="{{ docuseal.BUILDER_SCRIPT_URL }}"></script>
+{% endcontent_for %}
+<div class="mb-0.5 border-b border-neutral-200">
+  <div class="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 py-2 sm:flex-row sm:items-center sm:justify-between">
+    <p class="hidden max-w-4xl text-base text-neutral-500 sm:block">
+      Mark where attendees fill in and sign <span class="text-neutral-950">{{ event.docuseal_template.name }}</span>. Add at least one field; changes are saved automatically.
+      {% if shared_with %}
+        <span class="text-neutral-950">This document is also used by {{ shared_with|to_sentence }}, so changes apply there too.</span>
+      {% endif %}
+    </p>
+    {% if setup is not None %}
+      <div class="grid shrink-0 grid-cols-2 gap-2 sm:flex">
+        <a class="inline-flex h-11 items-center justify-center rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="/events/{{ event.id }}/documents?setup=true">Back</a>
+        <fields-required class="grid inert:opacity-40" inert>
+          <a class="inline-flex h-11 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="/events/{{ event.id }}/share">Continue</a>
+        </fields-required>
+      </div>
+    {% else %}
+      <fields-required class="grid inert:opacity-40" inert>
+        <a class="inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="/events/{{ event.id }}">Done</a>
+      </fields-required>
+    {% endif %}
+  </div>
+</div>
+{% include 'shared/builder.html' with token=builder_token template=event.docuseal_template roles='Attendee' field_types='text,signature,initials,date,number,image,checkbox,multiple,file,radio,select,phone' %}
