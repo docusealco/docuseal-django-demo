@@ -1,0 +1,26 @@
+{% extends 'layouts/base.html' %}
+{% block content %}
+  <div class="mx-auto max-w-xl">
+    <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">New document</h1>
+    <p class="mt-1 mb-8 text-base text-neutral-500">Send a document for signing without an event. Choose one of your templates or upload a PDF; next you invite its signers.</p>
+    {% if page_obj %}
+      <div class="space-y-2">
+        {% for template in page_obj %}
+          <a class="flex h-11 w-full items-center gap-3 rounded-md border border-neutral-500 px-3.5 text-left text-base hover:border-black hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="{% url 'documents:create_from_template' template.pk %}">
+            <span class="flex-1 truncate">{{ template.name }}</span>
+            <span class="text-sm text-neutral-500">{{ template.created_at|date:'M d' }}</span>
+            {% include 'icons/arrow_right.html' with class='size-4 shrink-0 text-neutral-500' %}
+          </a>
+        {% endfor %}
+      </div>
+      {% include 'shared/pagination.html' %}
+      <div class="my-6 flex items-center gap-4 text-sm text-neutral-500">
+        <span class="h-px flex-1 bg-neutral-200"></span>OR<span class="h-px flex-1 bg-neutral-200"></span>
+      </div>
+    {% endif %}
+    {% include 'shared/upload_form.html' with hint='Next you place the fields for each signer.' %}
+    <p class="mt-4 text-center text-base">
+      <a class="inline-flex h-11 items-center text-neutral-500 underline-offset-4 hover:underline" href="{% url 'documents:index' %}">Cancel</a>
+    </p>
+  </div>
+{% endblock %}

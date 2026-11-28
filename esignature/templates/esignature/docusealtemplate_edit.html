@@ -1,0 +1,7 @@
+{% extends 'layouts/builder.html' %}
+{% block title %}{{ template.name }}{% endblock %}
+{% block content %}
+  {% url 'templates:index' as index_url %}
+  {% url 'templates:preview' template.pk as preview_url %}
+  {% include 'shared/builder.html' with token=builder_token with_title=True revisions=True autosave=False redirect_url=index_url custom_button_title='Preview' custom_button_url=preview_url %}
+{% endblock %}

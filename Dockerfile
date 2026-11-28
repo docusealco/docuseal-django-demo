@@ -6,7 +6,7 @@ COPY package.json package-lock.json ./
 
 RUN npm ci
 
-COPY app ./app
+COPY esignature ./esignature
 
 RUN npm run build
 
@@ -23,10 +23,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY manage.py ./
 COPY config ./config
-COPY app ./app
-COPY public ./public
+COPY esignature ./esignature
 COPY LICENSE README.md ./
-COPY --from=assets /app/app/static/tailwind.css ./app/static/tailwind.css
+COPY --from=assets /app/esignature/static/tailwind.css ./esignature/static/tailwind.css
+
+RUN SECRET_KEY=build python manage.py collectstatic --noinput
 
 EXPOSE 8000
 CMD ["sh", "-c", "python manage.py migrate --noinput && exec gunicorn config.wsgi --bind 0.0.0.0:8000"]

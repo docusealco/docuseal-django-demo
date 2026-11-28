@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>{% block title %}Event Registrations{% endblock %}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="icon" href="{% static 'icon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'tailwind.css' %}">
+    <script type="module" src="{% static 'application.js' %}"></script>
+    {% block head %}{% endblock %}
+  </head>
+  <body class="flex flex-col bg-white text-neutral-950 antialiased {% block body_class %}min-h-dvh{% endblock %}">
+    <header class="sticky top-0 z-30 shrink-0 border-b border-neutral-200 bg-white">
+      <div class="mx-auto flex h-14 w-full items-center justify-between gap-2 md:grid md:gap-4 md:h-16 md:grid-cols-[1fr_auto_1fr] {% block header_class %}max-w-6xl px-4 sm:px-6 lg:px-8{% endblock %}">
+        <a class="inline-flex h-11 items-center gap-2.5 text-base font-semibold tracking-tight whitespace-nowrap" href="{% block brand_url %}{% url 'events:index' %}{% endblock %}">
+          <img src="{% static 'icon.svg' %}" alt="Event Registrations" class="size-7">
+          <span class="{% block brand_class %}{% if user.is_authenticated %}hidden md:inline{% endif %}{% endblock %}">Event Registrations</span>
+        </a>
+        <div>{% block nav %}{% if user.is_authenticated %}{% include 'shared/nav.html' %}{% endif %}{% endblock %}</div>
+        <div class="flex items-center justify-end gap-5 text-sm">
+          {% block account_menu %}{% if user.is_authenticated %}{% include 'shared/account_menu.html' %}{% endif %}{% endblock %}
+        </div>
+      </div>
+    </header>
+    {% block setup_notice %}
+      {% if not docuseal.is_configured %}
+        <p class="border-b border-neutral-200 bg-neutral-50 px-4 py-3 text-center text-sm sm:px-6">
+          DocuSeal is not connected, so documents and signing are unavailable. Set <span class="font-mono">DOCUSEAL_API_KEY</span> and <span class="font-mono">DOCUSEAL_USER_EMAIL</span> in <span class="font-mono">.env</span> and restart the server.
+        </p>
+      {% endif %}
+    {% endblock %}
+    {% for message in messages %}
+      <p class="border-b px-4 py-3 text-center text-sm font-medium sm:px-6 {% if message.level_tag == 'error' %}border-red-200 bg-red-50 text-red-700{% else %}border-neutral-200 bg-neutral-50{% endif %}">{{ message }}</p>
+    {% endfor %}
+    <main class="{% block main_class %}mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8{% endblock %}">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

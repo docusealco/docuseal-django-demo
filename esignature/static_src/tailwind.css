@@ -1,0 +1,6 @@
+@import "tailwindcss" source(none);
+
+@source "../templates";
+@source "../static";
+@source "../forms.py";
+@source "../templatetags";

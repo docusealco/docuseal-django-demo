@@ -1,0 +1,33 @@
+{% extends 'layouts/embed.html' %}
+{% block title %}{{ document.docuseal_template.name }}{% endblock %}
+{% block head %}<script src="{{ docuseal.form_script_url }}"></script>{% endblock %}
+{% block content %}
+  <div class="border-b border-neutral-200">
+    <div class="mx-auto flex w-full max-w-[1648px] flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div class="min-w-0">
+        {% with event=document.attendee.event %}
+          <a class="inline-flex items-center gap-1.5 text-sm text-neutral-500 hover:text-neutral-950" href="{% if event %}{{ event.get_absolute_url }}{% else %}{% url 'documents:index' %}{% endif %}">
+            {% include 'icons/arrow_left.html' with class='size-4 shrink-0' %}
+            {% if event %}{{ event.name }}{% else %}Documents{% endif %}
+          </a>
+        {% endwith %}
+        <p class="truncate text-base">
+          <span class="font-medium">{{ names }}</span>
+          <span class="text-neutral-500">&middot; {{ document.docuseal_template.name }} &middot; {% if document.is_completed %}Signed {{ document.completed_at|date:'F d, Y' }}{% elif document.is_expired %}Expired{% else %}Not signed yet{% endif %}{% if document.archived_at %} · Archived{% endif %}</span>
+        </p>
+      </div>
+      {% if document.is_completed %}
+        <div class="flex shrink-0 gap-2">
+          {% url 'documents:audit_log' document.pk as audit_log_url %}
+          {% url 'documents:download' document.pk as download_url %}
+          {% include 'shared/download_button.html' with src=audit_log_url label='Audit log' class='inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium whitespace-nowrap hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %}
+          {% include 'shared/download_button.html' with src=download_url class='inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="relative flex min-h-0 flex-1 flex-col">
+    {% include 'shared/embed_loading.html' %}
+    {% include 'shared/form.html' with src=form_url class='block min-h-0 flex-1 overflow-y-auto' token=form_token preview=True %}
+  </div>
+{% endblock %}

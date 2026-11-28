@@ -1,0 +1,7 @@
+{% with section=request.resolver_match.namespace %}
+  <nav class="flex items-center gap-0.5 text-sm font-medium md:gap-1 md:text-base">
+    <a{% if section == 'events' %} aria-current="page"{% endif %} class="inline-flex h-9 items-center rounded-md px-2 md:px-3 {% if section == 'events' %}bg-neutral-100 text-neutral-950{% else %}text-neutral-500 hover:text-neutral-950{% endif %}" href="{% url 'events:index' %}">Events</a>
+    <a{% if section == 'documents' %} aria-current="page"{% endif %} class="inline-flex h-9 items-center rounded-md px-2 md:px-3 {% if section == 'documents' %}bg-neutral-100 text-neutral-950{% else %}text-neutral-500 hover:text-neutral-950{% endif %}" href="{% url 'documents:index' %}">Documents</a>
+    <a{% if section == 'templates' %} aria-current="page"{% endif %} class="inline-flex h-9 items-center rounded-md px-2 md:px-3 {% if section == 'templates' %}bg-neutral-100 text-neutral-950{% else %}text-neutral-500 hover:text-neutral-950{% endif %}" href="{% url 'templates:index' %}">Templates</a>
+  </nav>
+{% endwith %}

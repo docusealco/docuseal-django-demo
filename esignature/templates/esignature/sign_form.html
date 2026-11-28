@@ -1,0 +1,15 @@
+{% extends 'esignature/sign_base.html' %}
+{% block head %}<script src="{{ docuseal.form_script_url }}"></script>{% endblock %}
+{% block body_class %}h-dvh overflow-hidden{% endblock %}
+{% block header_class %}max-w-[1648px] px-4 sm:px-6 lg:px-8{% endblock %}
+{% block main_class %}flex min-h-0 flex-1 flex-col{% endblock %}
+{% block nav %}{% if event %}{% include 'shared/join_steps.html' with current='Sign' %}{% endif %}{% endblock %}
+{% block content %}
+  <p class="border-b border-neutral-200 px-4 py-2 text-center text-sm text-neutral-500">
+    <span class="font-medium text-neutral-950">{{ name }}</span> &middot; Signing as {{ submitter.name }}
+  </p>
+  <div class="relative flex min-h-0 flex-1 flex-col">
+    {% include 'shared/embed_loading.html' %}
+    {% include 'shared/form.html' with src=form_url class='block min-h-0 flex-1 overflow-y-auto' email=submitter.email completed_redirect_url=completed_url %}
+  </div>
+{% endblock %}

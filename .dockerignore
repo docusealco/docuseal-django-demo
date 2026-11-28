@@ -3,7 +3,8 @@
 /.env*
 /.venv/
 /node_modules/
-/app/static/tailwind.css
+/esignature/static/tailwind.css
+/staticfiles/
 **/__pycache__/
 /.dockerignore
 /Dockerfile*

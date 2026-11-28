@@ -1,0 +1,59 @@
+{% extends 'layouts/base.html' %}
+{% load esignature_tags %}
+{% block content %}
+  {% demo_accounts as demo_accounts %}
+  <div class="mx-auto {% if demo_accounts %}grid max-w-4xl gap-12 md:grid-cols-2 md:gap-16{% else %}max-w-sm{% endif %}">
+    <section class="min-w-0">
+      <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Sign in</h1>
+      <p class="mt-1 text-base text-neutral-500">Manage your events and the documents attendees sign.</p>
+      <form class="mt-8 space-y-4" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include 'shared/form_errors.html' %}
+        {% include 'shared/field.html' with field=form.username %}
+        {% include 'shared/field.html' with field=form.password %}
+        <button type="submit" class="group inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait disabled:opacity-60">
+          {% include 'shared/spinner.html' %}
+          Sign in
+        </button>
+      </form>
+      <p class="mt-6 text-base text-neutral-500">
+        New here? <a class="text-neutral-950 underline underline-offset-4" href="{% url 'signup' %}">Create an account</a>
+      </p>
+    </section>
+    {% if demo_accounts %}
+      <section class="min-w-0">
+        <h2 class="text-lg font-semibold tracking-tight">Demo accounts</h2>
+        <p class="mt-1 text-base text-neutral-500">Each account has its own events and documents. Click one to sign in.</p>
+        <div class="mt-4 space-y-2">
+          {% for account in demo_accounts %}
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="username" value="{{ account.email }}">
+              <input type="hidden" name="password" value="{{ account.DEMO_PASSWORD }}">
+              <button class="group flex w-full cursor-pointer items-center gap-3 rounded-xl border border-neutral-500 p-4 text-left hover:border-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait disabled:opacity-60" type="submit">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-black text-base font-medium text-white">{{ account.name|first }}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-base font-medium">{{ account.name }}</span>
+                  <span class="block truncate font-mono text-sm text-neutral-500">{{ account.email }} / {{ account.DEMO_PASSWORD }}</span>
+                </span>
+                {% include 'shared/spinner.html' %}
+                {% include 'icons/arrow_right.html' with class='size-5 shrink-0 text-neutral-500 group-disabled:hidden' %}
+              </button>
+            </form>
+          {% endfor %}
+        </div>
+        {% if demo_event %}
+          <p class="mt-4 text-base text-neutral-500">
+            Or <a class="text-neutral-950 underline underline-offset-4" href="{% url 'join' demo_event.slug %}">try signing a document</a> as an attendee.
+          </p>
+        {% endif %}
+      </section>
+    {% endif %}
+  </div>
+  <p class="mx-auto mt-12 max-w-4xl border-t border-neutral-200 pt-6 text-sm text-neutral-500">
+    Event Registrations is a demo of embedding <a target="_blank" rel="noopener" class="text-neutral-950 underline underline-offset-4" href="https://www.docuseal.com">DocuSeal</a> document signing into a product with its own customers:
+    organizers prepare documents in the embedded form builder, attendees sign in the embedded signing form.
+    <a target="_blank" rel="noopener" class="text-neutral-950 underline underline-offset-4" href="https://www.docuseal.com/docs">Read the docs</a>
+  </p>
+{% endblock %}

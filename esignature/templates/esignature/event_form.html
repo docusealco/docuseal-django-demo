@@ -1,0 +1,37 @@
+{% extends 'layouts/base.html' %}
+{% block nav %}{% if event %}{{ block.super }}{% else %}{% include 'shared/event_steps.html' with current='Details' %}{% endif %}{% endblock %}
+{% block content %}
+  <div class="mx-auto max-w-xl">
+    {% if event %}
+      <h1 class="mb-8 text-2xl font-semibold tracking-tight sm:text-3xl">Edit event</h1>
+    {% else %}
+      <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">New event</h1>
+      <p class="mt-1 mb-8 text-base text-neutral-500">Describe the event. Waivers and agreements come next.</p>
+    {% endif %}
+    <form class="space-y-6" method="post">
+      {% csrf_token %}
+      {% include 'shared/form_errors.html' %}
+      {% include 'shared/field.html' with field=form.name %}
+      <div>
+        <span class="mb-1.5 block text-sm font-medium">{{ form.kind.label }}</span>
+        <div class="grid grid-cols-3 gap-2">
+          {% for radio in form.kind %}
+            <label class="flex h-11 cursor-pointer items-center justify-center rounded-md border border-neutral-500 px-3 text-base font-medium hover:bg-neutral-50 has-checked:border-black has-checked:bg-black has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-black">
+              {{ radio.tag }}
+              {{ radio.choice_label }}
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+      {% include 'shared/field.html' with field=form.starts_on %}
+      {% include 'shared/field.html' with field=form.description %}
+      <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <a class="inline-flex h-11 items-center justify-center rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="{% if event %}{{ event.get_absolute_url }}{% else %}{% url 'events:index' %}{% endif %}">Cancel</a>
+        <button type="submit" class="group inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-wait disabled:opacity-60">
+          {% include 'shared/spinner.html' %}
+          {% if event %}Save{% else %}Continue{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

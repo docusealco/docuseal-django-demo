@@ -1,0 +1,17 @@
+<ol class="flex items-center gap-1.5 text-sm sm:gap-3">
+  {% for step in steps %}
+    {% if forloop.counter0 > 0 %}
+      <li class="h-px w-2 sm:w-8 {% if forloop.counter0 <= current %}bg-black{% else %}bg-neutral-300{% endif %}"></li>
+    {% endif %}
+    <li class="flex items-center gap-1.5 sm:gap-2 {% if forloop.counter0 > current %}text-neutral-500{% endif %}">
+      {% if forloop.counter0 < current %}
+        <span class="flex size-6 shrink-0 items-center sm:size-7 justify-center rounded-full bg-black text-xs text-white">{% include 'icons/check.html' with class='size-4' %}</span>
+      {% elif forloop.counter0 == current %}
+        <span class="flex size-6 shrink-0 items-center sm:size-7 justify-center rounded-full bg-black text-xs font-medium text-white">{{ forloop.counter }}</span>
+      {% else %}
+        <span class="flex size-6 shrink-0 items-center sm:size-7 justify-center rounded-full border border-neutral-500 text-xs">{{ forloop.counter }}</span>
+      {% endif %}
+      <span class="{% if forloop.counter0 == current %}font-medium{% else %}hidden sm:inline{% endif %}">{{ step }}</span>
+    </li>
+  {% endfor %}
+</ol>

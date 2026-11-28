@@ -40,12 +40,25 @@ python manage.py migrate          # creates the tables
 npm run dev                       # http://localhost:8000
 ```
 
-`npm run dev` runs `python manage.py runserver` together with the Tailwind CLI in watch mode. Set `PORT` in `.env`
-to serve on another port.
+`npm run dev` runs `python manage.py runserver` together with the Tailwind CLI in watch mode. Run it as
+`PORT=3000 npm run dev` to serve on another port.
 
 The app needs the [webhook](#webhook) to work correctly: without it documents never change their status. On your machine that means running a tunnel.
 
-The database starts empty: the first visit opens the sign-up page.
+The database starts empty: the first visit opens the sign-up page. Run `python manage.py seed_demo` to add three demo
+accounts (password `password`) that the sign-in page then offers with one click.
+
+### Production
+
+With `DEBUG` unset the app expects HTTPS: the session and CSRF cookies are marked `Secure`. Static files are served
+under hashed names from `staticfiles/`, which `python manage.py collectstatic` fills; the Dockerfile runs it during
+the build.
+
+### Development
+
+Dependencies are declared in `pyproject.toml` and pinned in `requirements.txt`. After changing them, regenerate the
+pins with `uv pip compile pyproject.toml --universal -o requirements.txt`. The code is linted and formatted with
+[Ruff](https://docs.astral.sh/ruff/): `ruff check .` and `ruff format .`.
 
 ## Configuration
 
@@ -58,7 +71,8 @@ The database starts empty: the first visit opens the sign-up page.
 | `SECRET_KEY` | Secret that signs the session cookie. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
 | `DATABASE_URL` | PostgreSQL connection URL |
 | `DEBUG` | `true` shows Django error pages. Leave it unset in production |
-| `PORT` | Port of the development server. Default: `8000` |
+| `ALLOWED_HOSTS` | Comma-separated host names the app is served on. Default: any host |
+| `PORT` | Port of the development server, read by `npm run dev` from the shell. Default: `8000` |
 
 | Environment | `DOCUSEAL_HOST` | API key |
 |---|---|---|
@@ -66,7 +80,7 @@ The database starts empty: the first visit opens the sign-up page.
 | EU | `docuseal.eu` | https://console.docuseal.eu/api |
 | On-Premises | `docuseal.yourdomain.com` | `https://docuseal.yourdomain.com/settings/api` |
 
-The API URL and the embed script and form URLs are derived from `DOCUSEAL_HOST` (`app/docuseal_utils.py`).
+The API URL and the embed script and form URLs are derived from `DOCUSEAL_HOST` (`config/settings.py`).
 
 ### Webhook
 
@@ -75,7 +89,7 @@ document, or that it expired.
 
 In the DocuSeal console add a webhook for the `form.viewed`, `form.started`, `form.completed`, `form.declined` and
 `submission.expired` events with the URL
-`https://your-app.example.com/docuseal_webhooks` and a secret with the key `X-Webhook-Secret` and the value of
+`https://your-app.example.com/webhooks/docuseal/` and a secret with the key `X-Webhook-Secret` and the value of
 `DOCUSEAL_WEBHOOK_SECRET`.
 
 ## Documentation

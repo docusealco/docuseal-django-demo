@@ -1,0 +1,7 @@
+# See https://git-scm.com/docs/gitattributes for more about git attribute files.
+
+# Mark the database migrations as having been generated.
+esignature/migrations/*.py linguist-generated
+
+# Leave templates and static pages out of the language statistics, so the repository is labeled as Python.
+*.html linguist-detectable=false

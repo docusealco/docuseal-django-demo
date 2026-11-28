@@ -1,0 +1,4 @@
+{% extends 'layouts/public.html' %}
+{% block title %}{{ name }}{% endblock %}
+{% block brand_url %}{% if event %}{% url 'join' event.slug %}{% else %}{% url 'sign' submitter.slug %}{% endif %}{% endblock %}
+{% block brand_class %}{% if event %}hidden md:inline{% endif %}{% endblock %}

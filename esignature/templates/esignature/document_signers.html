@@ -1,0 +1,16 @@
+{% extends 'layouts/base.html' %}
+{% block title %}{{ template.name }}{% endblock %}
+{% block nav %}{% include 'shared/document_steps.html' with current='Signers' %}{% endblock %}
+{% block content %}
+  <div class="mx-auto max-w-xl">
+    <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Invite signers</h1>
+    <p class="mt-1 mb-8 text-base text-neutral-500">
+      Invite {% if formset|length == 1 %}the signer{% else %}the {{ formset|length }} signers{% endif %} of <span class="text-neutral-950">{{ template.name }}</span>.
+      DocuSeal can email the signing link to signers with an email; you can also copy each link and share it yourself.
+    </p>
+    {% include 'esignature/_signers_form.html' %}
+    <p class="mt-4 text-center text-base">
+      <a class="inline-flex h-11 items-center text-neutral-500 underline-offset-4 hover:underline" href="{% url 'documents:fields' document.pk %}">Back to fields</a>
+    </p>
+  </div>
+{% endblock %}

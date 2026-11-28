@@ -1,0 +1,21 @@
+{% if page_obj.has_other_pages %}
+  <nav class="mt-4 flex items-center justify-between gap-4" aria-label="Pagination">
+    {% if page_obj.has_previous %}
+      <a class="inline-flex h-10 items-center gap-2 rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" rel="prev" href="{% querystring page=page_obj.previous_page_number %}">
+        {% include 'icons/arrow_left.html' with class='size-4 shrink-0' %}
+        Previous
+      </a>
+    {% else %}
+      <span class="inline-flex h-10 items-center gap-2 rounded-md border border-neutral-200 px-3 text-sm font-medium text-neutral-400">{% include 'icons/arrow_left.html' with class='size-4 shrink-0' %}Previous</span>
+    {% endif %}
+    <span class="text-sm text-neutral-500">Page {{ page_obj.number }}</span>
+    {% if page_obj.has_next %}
+      <a class="inline-flex h-10 items-center gap-2 rounded-md border border-neutral-500 bg-white px-3 text-sm font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" rel="next" href="{% querystring page=page_obj.next_page_number %}">
+        Next
+        {% include 'icons/arrow_right.html' with class='size-4 shrink-0' %}
+      </a>
+    {% else %}
+      <span class="inline-flex h-10 items-center gap-2 rounded-md border border-neutral-200 px-3 text-sm font-medium text-neutral-400">Next{% include 'icons/arrow_right.html' with class='size-4 shrink-0' %}</span>
+    {% endif %}
+  </nav>
+{% endif %}

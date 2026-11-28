@@ -1,0 +1,5 @@
+{% load esignature_tags %}
+<span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap {{ status|badge_classes }}">{{ status.label }}</span>
+{% if completed_at %}
+  <span class="ml-1.5 hidden text-sm whitespace-nowrap text-neutral-500 lg:inline">{{ completed_at|date:'M j, g:i A' }}</span>
+{% endif %}

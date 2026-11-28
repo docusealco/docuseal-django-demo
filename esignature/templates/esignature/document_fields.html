@@ -1,0 +1,17 @@
+{% extends 'layouts/builder.html' %}
+{% block title %}{{ template.name }}{% endblock %}
+{% block nav %}{% include 'shared/document_steps.html' with current='Fields' %}{% endblock %}
+{% block content %}
+  <div class="mb-0.5 border-b border-neutral-200">
+    <div class="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 py-2 sm:flex-row sm:items-center sm:justify-between">
+      <p class="hidden max-w-4xl text-base text-neutral-500 sm:block">
+        Place the fields signers fill in and sign on <span class="text-neutral-950">{{ template.name }}</span>. Add at least one field; changes are saved automatically.
+        To add a second signing party, click the + icon next to the first party.
+      </p>
+      <fields-required class="grid shrink-0 inert:opacity-40" inert>
+        <a class="inline-flex h-11 items-center justify-center rounded-md bg-black px-5 text-base font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="{% url 'documents:signers' document.pk %}">Next</a>
+      </fields-required>
+    </div>
+  </div>
+  {% include 'shared/builder.html' with token=builder_token %}
+{% endblock %}

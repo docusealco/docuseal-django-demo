@@ -1,0 +1,21 @@
+{% extends 'esignature/sign_base.html' %}
+{% block nav %}{% if event %}{% include 'shared/join_steps.html' with current='Done' %}{% endif %}{% endblock %}
+{% block content %}
+  <div class="mx-auto max-w-xl text-center">
+    <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-black text-white">{% include 'icons/check.html' with class='size-6' %}</span>
+    {% if event %}
+      <h1 class="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">You're registered, {{ submitter.name }}</h1>
+      <p class="mt-2 text-base text-neutral-500">
+        Your signed documents for <span class="text-neutral-950">{{ event.name }}</span> are with {{ event.account.name }}. Keep a copy for yourself.
+        See you on {{ event.starts_on|date:'F d, Y' }}.
+      </p>
+    {% else %}
+      <h1 class="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">Thank you, {{ submitter.name }}</h1>
+      <p class="mt-2 text-base text-neutral-500">
+        You signed <span class="text-neutral-950">{{ name }}</span> for {{ submission.account.name }}. Keep a copy for yourself.
+      </p>
+    {% endif %}
+    {% url 'sign_download' submitter.slug as download_url %}
+    {% include 'shared/download_button.html' with src=download_url label='Download signed copy' class='mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-md border border-neutral-500 bg-white px-5 text-base font-medium hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black' %}
+  </div>
+{% endblock %}
