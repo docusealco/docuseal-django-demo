@@ -1,3 +1,5 @@
+import uuid
+
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
 from django.db.models import Count, Q
@@ -8,6 +10,10 @@ from django.utils.crypto import get_random_string
 
 def random_id():
     return get_random_string(14)
+
+
+def random_uuid():
+    return str(uuid.uuid4())
 
 
 def normalize_email(email):
@@ -106,7 +112,7 @@ class DocusealTemplate(ArchivableModel, TimestampedModel):
     name = models.CharField(max_length=255)
     docuseal_id = models.IntegerField(unique=True)
     slug = models.CharField(max_length=255, unique=True)
-    external_id = models.CharField(max_length=255, unique=True, default=random_id)
+    external_id = models.CharField(max_length=255, unique=True, default=random_uuid)
     reusable = models.BooleanField(default=True)
     roles = models.JSONField(default=list)
 
@@ -155,7 +161,7 @@ class DocusealSubmitter(TimestampedModel):
     )
     docuseal_id = models.IntegerField(unique=True)
     slug = models.CharField(max_length=255, unique=True)
-    external_id = models.CharField(max_length=255, unique=True, default=random_id)
+    external_id = models.CharField(max_length=255, unique=True, default=random_uuid)
     name = models.CharField(max_length=255)
     email = models.EmailField(blank=True)
     role = models.CharField(max_length=255, blank=True)

@@ -1,4 +1,6 @@
 import base64
+import hashlib
+import hmac
 import time
 from datetime import timedelta
 from pathlib import PurePath
@@ -13,6 +15,7 @@ from esignature.models import DocusealSubmission, DocusealSubmitter, DocusealTem
 
 TOKEN_TTL = timedelta(hours=5)
 SUBMISSION_TTL = timedelta(days=30)
+WEBHOOK_SIGNATURE_TOLERANCE = timedelta(minutes=5)
 
 
 def builder_token(account, docuseal_template):
@@ -42,6 +45,22 @@ def sign_token(payload):
     expires_at = int(time.time() + TOKEN_TTL.total_seconds())
 
     return jwt.encode({**payload, 'exp': expires_at}, settings.DOCUSEAL_API_KEY, 'HS256')
+
+
+def valid_webhook_signature(header, body):
+    timestamp, _, signature = (header or '').partition('.')
+
+    if not timestamp.isdigit() or not signature:
+        return False
+
+    if abs(time.time() - int(timestamp)) > WEBHOOK_SIGNATURE_TOLERANCE.total_seconds():
+        return False
+
+    expected = hmac.new(
+        settings.DOCUSEAL_WEBHOOK_HMAC_SECRET.encode(), f'{timestamp}.'.encode() + body, hashlib.sha256
+    ).hexdigest()
+
+    return hmac.compare_digest(expected.encode(), signature.encode())
 
 
 def form_url(docuseal_submitter):

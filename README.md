@@ -67,7 +67,8 @@ pins with `uv pip compile pyproject.toml --universal -o requirements.txt`. The c
 | `DOCUSEAL_API_KEY` | API key from the DocuSeal console. Used for API calls and to sign the embed tokens (JWT, HS256) on the server |
 | `DOCUSEAL_USER_EMAIL` | Email of the DocuSeal user that owns the API key, sent as `user_email` in the builder token |
 | `DOCUSEAL_HOST` | DocuSeal domain, see below. Default: `docuseal.com` |
-| `DOCUSEAL_WEBHOOK_SECRET` | Value of the `X-Webhook-Secret` header sent with webhooks |
+| `DOCUSEAL_WEBHOOK_SECRET` | Value of the `X-Webhook-Secret` header sent with webhooks. Optional if `DOCUSEAL_WEBHOOK_HMAC_SECRET` is set |
+| `DOCUSEAL_WEBHOOK_HMAC_SECRET` | HMAC signing secret (`whsec_...`) used to verify the `X-Docuseal-Signature` header. Optional if `DOCUSEAL_WEBHOOK_SECRET` is set |
 | `SECRET_KEY` | Secret that signs the session cookie. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
 | `DATABASE_URL` | PostgreSQL connection URL |
 | `DEBUG` | `true` shows Django error pages. Leave it unset in production |
@@ -88,9 +89,16 @@ The webhook is required: it is the only way the app learns that a signer opened,
 document, or that it expired.
 
 In the DocuSeal console add a webhook for the `form.viewed`, `form.started`, `form.completed`, `form.declined` and
-`submission.expired` events with the URL
-`https://your-app.example.com/webhooks/docuseal/` and a secret with the key `X-Webhook-Secret` and the value of
-`DOCUSEAL_WEBHOOK_SECRET`.
+`submission.expired` events with the URL `https://your-app.example.com/webhooks/docuseal/`, then secure it under
+**Security** with one or both of:
+
+- **Secret**: a header with the key `X-Webhook-Secret` and the value of `DOCUSEAL_WEBHOOK_SECRET`.
+- **HMAC**: copy the signing secret (`whsec_...`) into `DOCUSEAL_WEBHOOK_HMAC_SECRET`. The app then checks the
+  `X-Docuseal-Signature` header (`<timestamp>.<HMAC-SHA256 of "<timestamp>.<raw body>">`) and rejects requests
+  signed more than 5 minutes ago. See [Use webhooks](https://www.docuseal.com/resources/use-webhooks).
+
+Each secret that is set is verified. Both are optional: webhooks only change records matched by the random
+`external_id` the app assigns to each submitter, which isn't guessable, but setting a secret is still recommended.
 
 ## Documentation
 

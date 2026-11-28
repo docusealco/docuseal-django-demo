@@ -13,7 +13,12 @@ from esignature.models import Attendee, Document, DocusealSubmitter, Event
 
 
 def register(event, attendee):
-    submitter = {'name': attendee.name, 'email': attendee.email, 'values': {'Full Name': attendee.name}}
+    submitter = {
+        'name': attendee.name,
+        'email': attendee.email,
+        'values': {'Full Name': attendee.name},
+        'metadata': {'event_id': event.id},
+    }
     docuseal_submission = docuseal_service.create_submission(event.docuseal_template, [submitter])
 
     with transaction.atomic():
