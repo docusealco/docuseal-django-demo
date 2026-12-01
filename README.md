@@ -36,6 +36,7 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 npm install
+createdb esignature_django_demo    # the database named in DATABASE_URL
 python manage.py migrate          # creates the tables
 npm run dev                       # http://localhost:8000
 ```
@@ -54,11 +55,20 @@ With `DEBUG` unset the app expects HTTPS: the session and CSRF cookies are marke
 under hashed names from `staticfiles/`, which `python manage.py collectstatic` fills; the Dockerfile runs it during
 the build.
 
+```sh
+docker build -t esignature-django-demo .
+docker run --env-file .env -p 8000:8000 esignature-django-demo                    # applies the migrations, then starts
+docker run --env-file .env esignature-django-demo python manage.py seed_demo      # creates the demo accounts
+```
+
+`DATABASE_URL` must be reachable from inside the container.
+
 ### Development
 
 Dependencies are declared in `pyproject.toml` and pinned in `requirements.txt`. After changing them, regenerate the
 pins with `uv pip compile pyproject.toml --universal -o requirements.txt`. The code is linted and formatted with
-[Ruff](https://docs.astral.sh/ruff/): `ruff check .` and `ruff format .`.
+[Ruff](https://docs.astral.sh/ruff/), installed with `pip install --group dev`: `ruff check .` and
+`ruff format .`.
 
 ## Configuration
 
@@ -67,8 +77,8 @@ pins with `uv pip compile pyproject.toml --universal -o requirements.txt`. The c
 | `DOCUSEAL_API_KEY` | API key from the DocuSeal console. Used for API calls and to sign the embed tokens (JWT, HS256) on the server |
 | `DOCUSEAL_USER_EMAIL` | Email of the DocuSeal user that owns the API key, sent as `user_email` in the builder token |
 | `DOCUSEAL_HOST` | DocuSeal domain, see below. Default: `docuseal.com` |
-| `DOCUSEAL_WEBHOOK_SECRET` | Value of the `X-Webhook-Secret` header sent with webhooks. Optional if `DOCUSEAL_WEBHOOK_HMAC_SECRET` is set |
-| `DOCUSEAL_WEBHOOK_HMAC_SECRET` | HMAC signing secret (`whsec_...`) used to verify the `X-Docuseal-Signature` header. Optional if `DOCUSEAL_WEBHOOK_SECRET` is set |
+| `DOCUSEAL_WEBHOOK_SECRET` | Optional. Value of the `X-Webhook-Secret` header sent with webhooks |
+| `DOCUSEAL_WEBHOOK_HMAC_SECRET` | Optional. HMAC signing secret (`whsec_...`) used to verify the `X-Docuseal-Signature` header |
 | `SECRET_KEY` | Secret that signs the session cookie. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
 | `DATABASE_URL` | PostgreSQL connection URL |
 | `DEBUG` | `true` shows Django error pages. Leave it unset in production |
