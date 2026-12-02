@@ -1,4 +1,4 @@
-# E-signature Django Demo App
+# DocuSeal E-signature Django Demo App
 
 This is a small multi-tenant app that shows how to embed [DocuSeal](https://www.docuseal.com) document signing into your
 own product. Organizers sign in to their account, create events and attach waivers and agreements. Attendees open
@@ -23,6 +23,10 @@ This is a reference implementation, not a production service. Use it as a starti
 5. An attendee opens the link, enters a name and an email, signs the document and downloads a signed copy.
 6. The event page lists the attendees with their status: awaiting signature, opened or signed. For signed
    attendees the organizer can view the document in the app or download the PDF.
+
+This multi-tenant app uses a single DocuSeal API key and a single DocuSeal user account. Access control between
+tenants is implemented on the application side, while all documents created through the API and the embedded
+builder and signing form are managed by that one DocuSeal account.
 
 ## Getting started
 
@@ -114,7 +118,7 @@ Each secret that is set is verified. Both are optional: webhooks only change rec
 
 - [Embedded form builder](https://www.docuseal.com/docs/embedded/builder)
 - [Embedded signing form](https://www.docuseal.com/docs/embedded/form)
-- [API reference](https://www.docuseal.com/docs/api)
+- [API reference](https://www.docuseal.com/docs/api?lang=python)
 - [All documentation](https://www.docuseal.com/docs)
 
 ## License
